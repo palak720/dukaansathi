@@ -21,4 +21,10 @@ assert.equal(parseUtterance('teen sau rupaye ka tel becha').drafts[0].amount, 30
 assert.equal(parseUtterance('Suresh ne 100 rupaye wapas diye').drafts[0].type, 'payment');
 assert.equal(parseUtterance('रमेश ने ३०० रुपये उधार लिए').drafts[0].amount, 300);
 assert.equal(parseUtterance('hello kaise ho').kind, 'unknown');
+assert.equal(parseUtterance('आज पांच सौ रुपये की चीनी बेची').drafts[0].amount, 500);
+assert.equal(parseUtterance('आज कितनी बिक्री हुई').query, 'sale');
+assert.equal(parseUtterance('रमेश ने तीन सौ रुपये उधार लिए').drafts[0].customer, 'रमेश');
+assert.equal(parseUtterance('Ramesh took 300 rupees credit').drafts[0].type, 'credit');
+assert.equal(parseUtterance('How much did I sell today').query, 'sale');
+assert.equal(parseUtterance('मेरा कुल उधार कितना है').query, 'credit');
 console.log('parser tests passed');

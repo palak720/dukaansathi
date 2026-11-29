@@ -26,23 +26,23 @@ const lowStock = () => Product.find({ $expr: { $lte: ['$stock', '$minStock'] } }
 
 async function answerQuery(kind, lang) {
   const { sales, expenses } = await todayTotals();
-  if (kind === 'sale') return t(lang, `Aaj ki total sale ${inr(sales)} rupaye hui hai.`, `Today's total sales are ${inr(sales)} rupees.`);
-  if (kind === 'expense') return t(lang, `Aaj ${inr(expenses)} rupaye ka kharcha hua hai.`, `Today's expenses are ${inr(expenses)} rupees.`);
+  if (kind === 'sale') return t(lang, `आज की कुल बिक्री ${inr(sales)} रुपये हुई है।`, `Today's total sales are ${inr(sales)} rupees.`);
+  if (kind === 'expense') return t(lang, `आज ${inr(expenses)} रुपये का खर्चा हुआ है।`, `Today's expenses are ${inr(expenses)} rupees.`);
   if (kind === 'profit') {
     return t(lang,
-      `Aaj ki sale ${inr(sales)} aur kharcha ${inr(expenses)} rupaye hai, yaani ${inr(sales - expenses)} rupaye ki kamai.`,
+      `आज की बिक्री ${inr(sales)} और खर्चा ${inr(expenses)} रुपये है, यानी ${inr(sales - expenses)} रुपये की कमाई।`,
       `Sales are ${inr(sales)} and expenses ${inr(expenses)}, so you earned ${inr(sales - expenses)} rupees today.`);
   }
   if (kind === 'credit') {
     const top = await Customer.find({ balance: { $gt: 0 } }).sort('-balance').limit(3).lean();
     const list = top.map((c) => `${c.name} ${inr(c.balance)}`).join(', ');
     const total = inr(await outstanding());
-    return t(lang, `Aapka total udhaar ${total} rupaye hai. ${list}.`, `Total udhaar outstanding is ${total} rupees. ${list}.`);
+    return t(lang, `आपका कुल उधार ${total} रुपये है। ${list}।`, `Total udhaar outstanding is ${total} rupees. ${list}.`);
   }
   const low = await lowStock();
-  if (!low.length) return t(lang, 'Abhi sab samaan kaafi hai.', 'All items are well stocked right now.');
-  const list = low.map((p) => `${p.name} (${p.stock} ${p.unit})`).join(', ');
-  return t(lang, `Ye samaan khatam hone wala hai: ${list}.`, `These items are running low: ${list}.`);
+  if (!low.length) return t(lang, 'अभी सारा सामान काफ़ी है।', 'All items are well stocked right now.');
+  const list = low.map((p) => (lang === 'en' ? `${p.name} (${p.stock} ${p.unit})` : `${p.nameHi || p.name} (${p.stock} ${p.unitHi || p.unit})`)).join(', ');
+  return t(lang, `ये सामान ख़त्म होने वाला है: ${list}।`, `These items are running low: ${list}.`);
 }
 
 function confirmText(parsed, lang) {
@@ -50,15 +50,15 @@ function confirmText(parsed, lang) {
     if (d.type === 'sale') {
       const named = d.items.length > 1 || (d.items[0] && d.items[0].name !== 'general');
       const detail = named ? ` (${d.items.map((i) => `${i.name} ${inr(i.amount)}`).join(', ')})` : '';
-      return t(lang, `${inr(d.amount)} rupaye ki sale${detail}`, `a sale of ${inr(d.amount)} rupees${detail}`);
+      return t(lang, `${inr(d.amount)} रुपये की बिक्री${detail}`, `a sale of ${inr(d.amount)} rupees${detail}`);
     }
-    if (d.type === 'expense') return t(lang, `${inr(d.amount)} rupaye ka expense`, `an expense of ${inr(d.amount)} rupees`);
-    if (d.type === 'credit') return t(lang, `${d.customer} ke naam ${inr(d.amount)} rupaye ka udhaar`, `${inr(d.amount)} rupees udhaar for ${d.customer}`);
-    return t(lang, `${d.customer} se ${inr(d.amount)} rupaye wapas`, `${inr(d.amount)} rupees repaid by ${d.customer}`);
+    if (d.type === 'expense') return t(lang, `${inr(d.amount)} रुपये का खर्चा`, `an expense of ${inr(d.amount)} rupees`);
+    if (d.type === 'credit') return t(lang, `${d.customer} के नाम ${inr(d.amount)} रुपये का उधार`, `${inr(d.amount)} rupees udhaar for ${d.customer}`);
+    return t(lang, `${d.customer} से ${inr(d.amount)} रुपये वापस`, `${inr(d.amount)} rupees repaid by ${d.customer}`);
   });
-  const joined = parts.join(t(lang, ' aur ', ' and '));
-  const big = parsed.large ? t(lang, 'Ye badi rakam hai, dhyan se suniye. ', 'This is a large amount, please check. ') : '';
-  return t(lang, `${big}Maine suna: ${joined}. Kya ye sahi hai?`, `${big}I heard: ${joined}. Is this correct?`);
+  const joined = parts.join(t(lang, ' और ', ' and '));
+  const big = parsed.large ? t(lang, 'ये बड़ी रकम है, ध्यान से सुनिए। ', 'This is a large amount, please check. ') : '';
+  return t(lang, `${big}मैंने सुना: ${joined}। क्या ये सही है?`, `${big}I heard: ${joined}. Is this correct?`);
 }
 
 async function commit(drafts, lang, rawText) {
@@ -75,12 +75,12 @@ async function commit(drafts, lang, rawText) {
       );
       if (c.balance < 0) c = await Customer.findOneAndUpdate({ key }, { balance: 0 }, { new: true });
       replies.push(d.type === 'credit'
-        ? t(lang, `${d.customer} ke naam ${inr(d.amount)} rupaye ka udhaar add kar diya hai.`, `Added ${inr(d.amount)} rupees udhaar for ${d.customer}.`)
-        : t(lang, `${d.customer} se ${inr(d.amount)} rupaye wapas mil gaye. Baaki udhaar ${inr(c.balance)} rupaye.`, `Received ${inr(d.amount)} rupees from ${d.customer}. Remaining udhaar: ${inr(c.balance)}.`));
+        ? t(lang, `${d.customer} के नाम ${inr(d.amount)} रुपये का उधार जोड़ दिया है।`, `Added ${inr(d.amount)} rupees udhaar for ${d.customer}.`)
+        : t(lang, `${d.customer} से ${inr(d.amount)} रुपये वापस मिल गए। बाकी उधार ${inr(c.balance)} रुपये।`, `Received ${inr(d.amount)} rupees from ${d.customer}. Remaining udhaar: ${inr(c.balance)}.`));
     } else if (d.type === 'sale') {
-      replies.push(t(lang, `${inr(d.amount)} rupaye ki sale record ho gayi.`, `Sale of ${inr(d.amount)} rupees recorded.`));
+      replies.push(t(lang, `${inr(d.amount)} रुपये की बिक्री दर्ज हो गई।`, `Sale of ${inr(d.amount)} rupees recorded.`));
     } else {
-      replies.push(t(lang, `${inr(d.amount)} rupaye ka expense successfully record ho gaya.`, `Expense of ${inr(d.amount)} rupees recorded.`));
+      replies.push(t(lang, `${inr(d.amount)} रुपये का खर्चा दर्ज हो गया।`, `Expense of ${inr(d.amount)} rupees recorded.`));
     }
   }
   return replies.join(' ');
@@ -101,10 +101,10 @@ router.post('/assistant/parse', async (req, res, next) => {
       return res.json({ kind: 'saved', reply: await commit(parsed.drafts, lang, parsed.rawText) });
     }
     const reply = parsed.why === 'name'
-      ? t(lang, 'Kiska naam tha? Kripya naam ke saath dobara bolein.', 'Whose name was it? Please say it again with the name.')
+      ? t(lang, 'किसका नाम था? कृपया नाम के साथ दोबारा बोलिए।', 'Whose name was it? Please say it again with the name.')
       : parsed.why === 'amount'
-        ? t(lang, 'Rakam samajh nahi aayi. Kripya dobara bolein, jaise "500 rupaye".', 'I did not catch the amount. Please say it again, like "500 rupees".')
-        : t(lang, 'Mujhe samajh nahi aaya. Kripya dobara bolein.', 'I did not understand. Please say it again.');
+        ? t(lang, 'रकम समझ नहीं आई। कृपया दोबारा बोलिए, जैसे "पाँच सौ रुपये"।', 'I did not catch the amount. Please say it again, like "500 rupees".')
+        : t(lang, 'मुझे समझ नहीं आया। कृपया दोबारा बोलिए।', 'I did not understand. Please say it again.');
     res.json({ kind: 'unclear', reply });
   } catch (e) { next(e); }
 });

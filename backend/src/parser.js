@@ -5,28 +5,33 @@ const UNITS = {
   ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, chah: 6, saat: 7, aath: 8, nau: 9,
   das: 10, bees: 20, tees: 30, chalis: 40, pachas: 50, saath: 60, sattar: 70, assi: 80, nabbe: 90,
   dhai: 2.5, derh: 1.5, dedh: 1.5,
+  // Devanagari number words (Chrome often returns Hindi speech in Devanagari)
+  'एक': 1, 'दो': 2, 'तीन': 3, 'चार': 4, 'पांच': 5, 'पाँच': 5, 'छह': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दस': 10,
+  'बीस': 20, 'तीस': 30, 'चालीस': 40, 'पचास': 50, 'साठ': 60, 'सत्तर': 70, 'अस्सी': 80, 'नब्बे': 90, 'ढाई': 2.5, 'डेढ़': 1.5, 'डेढ': 1.5,
 };
-const MULT = { sau: 100, hazaar: 1000, hajaar: 1000, hazar: 1000, lakh: 100000 };
-const CURRENCY = /^(rupaye|rupaya|rupees|rupee|rs|rupiya|रुपये|रुपया|रूपये)$/;
+const MULT = { sau: 100, hazaar: 1000, hajaar: 1000, hazar: 1000, lakh: 100000, 'सौ': 100, 'हज़ार': 1000, 'हजार': 1000, 'लाख': 100000 };
+const CURRENCY = /^(rupaye|rupaya|rupees|rupee|rs|rupiya|रुपये|रुपया|रूपये|रुपए|रूपए|रुपैया)$/;
 const DEV_DIGITS = '०१२३४५६७८९';
 
 const RX = {
-  payment: /wapas|vapas|chuka|chukaye|chukta|jama|returned|paid back|bhugtan|वापस|चुका|जमा/,
+  payment: /wapas|vapas|chuka|chukaye|chukta|jama|returned|repaid|paid back|bhugtan|वापस|चुका|जमा/,
   credit: /udhaar|udhar|udhari|उधार|credit|baaki|बाकी/,
-  expense: /khareed|kharid|kharcha|kharch|expense|खरीद|खर्च|kiraya|bijli|bill/,
-  sale: /becha|bechi|beche|bechna|bikri|\bbik(a|i|e)\b|sale|sold|बेच|बिक्री|सेल/,
+  expense: /khareed|kharid|kharcha|kharch|expense|bought|purchased|spent|spend|खरीद|खर्च|kiraya|bijli|bill/,
+  sale: /becha|bechi|beche|bechna|bikri|\bbik(a|i|e)\b|sale|sold|sell|बेच|बिक्री|बिका|बिकी|बिके|सेल/,
 };
-const QUERY_WORD = /kitn|kaun|kya|how much|what|total|कितन|कौन|क्या|\?/;
+const QUERY_WORD = /kitn|kaun|kya|batao|bataiye|bata do|how much|what|total|कितन|कौन|क्या|बताओ|बताइए|बता दो|\?/;
 const QUERY_KIND = [
-  ['stock', /khatam|khatm|stock|low|खत्म|स्टॉक|कम/],
+  ['stock', /khatam|khatm|stock|low|running out|खत्म|स्टॉक|कम/],
   ['profit', /kamai|kamaai|munafa|profit|nafa|कमाई|मुनाफा/],
   ['credit', /udhaar|udhar|उधार|baaki|बाकी|credit/],
-  ['expense', /kharcha|kharch|expense|खर्च/],
-  ['sale', /sale|bikri|becha|बिक्री|सेल/],
+  ['expense', /kharcha|kharch|expense|spent|spend|खर्च/],
+  ['sale', /sale|sales|sold|sell|bikri|becha|बिक्री|बिका|सेल/],
 ];
-const NOT_NAMES = new Set(['aaj', 'maine', 'mene', 'usne', 'isne', 'unhone', 'ye', 'wo', 'woh', 'kal', 'ek', 'main', 'मैंने', 'आज']);
+const NOT_NAMES = new Set(['aaj', 'maine', 'mene', 'usne', 'isne', 'unhone', 'ye', 'wo', 'woh', 'kal', 'ek', 'main', 'मैंने', 'आज', 'today', 'i', 'he', 'she', 'they', 'we', 'you', 'my']);
 const ITEM_STOP = new Set(['becha', 'bechi', 'beche', 'hui', 'hua', 'hue', 'kharida', 'kharidi', 'kharide', 'sale', 'aaj', 'liya', 'diya',
-  'rupaye', 'rupees', 'rs', 'ka', 'ki', 'ke', 'sold', 'bought', 'hai', 'ho', 'gayi', 'gaya', 'maine', 'mene', 'ne', 'ko', 'se', 'main', 'मैंने', 'आज']);
+  'rupaye', 'rupees', 'rs', 'ka', 'ki', 'ke', 'sold', 'bought', 'hai', 'ho', 'gayi', 'gaya', 'maine', 'mene', 'ne', 'ko', 'se', 'main', 'मैंने', 'आज',
+  'बेचा', 'बेची', 'बेचे', 'हुई', 'हुआ', 'हुए', 'खरीदा', 'खरीदी', 'खरीदे', 'सेल', 'लिया', 'दिया', 'रुपये', 'रुपए', 'का', 'की', 'के',
+  'है', 'हो', 'गई', 'गया', 'ने', 'को', 'से', 'में', 'today', 'for', 'the', 'a', 'of']);
 
 export function normalize(raw) {
   let s = String(raw || '').toLowerCase();
@@ -62,7 +67,7 @@ function wordsToDigits(tokens) {
 }
 
 const detectType = (seg) => {
-  const hasName = /\s(ne|ko|ने|को)\s/.test(` ${seg} `);
+  const hasName = getCustomer(seg) !== null;
   if (RX.payment.test(seg) && (hasName || RX.credit.test(seg))) return 'payment';
   if (RX.credit.test(seg)) return 'credit';
   if (RX.expense.test(seg)) return 'expense';
@@ -75,10 +80,16 @@ const getAmount = (seg) => {
   return m ? Math.round(Number(m[0])) : 0;
 };
 
+const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
 const getCustomer = (seg) => {
-  const m = seg.match(/([\p{L}\p{M}]+)\s+(?:ne|ko|ने|को)(?=\s|$)/u);
-  if (!m || NOT_NAMES.has(m[1])) return null;
-  return m[1].charAt(0).toUpperCase() + m[1].slice(1);
+  let m = seg.match(/([\p{L}\p{M}]+)\s+(?:ne|ko|ने|को)(?=\s|$)/u);
+  if (m && !NOT_NAMES.has(m[1])) return cap(m[1]);
+  // English: "Ramesh took 300 credit", "gave 300 credit to Ramesh"
+  m = seg.match(/([a-z]+)\s+(?:took|borrowed|paid|repaid|returned|gave)\b/);
+  if (m && !NOT_NAMES.has(m[1])) return cap(m[1]);
+  m = seg.match(/\b(?:to|from)\s+([a-z]+)/);
+  if (m && !NOT_NAMES.has(m[1])) return cap(m[1]);
+  return null;
 };
 
 const getItem = (seg) => {

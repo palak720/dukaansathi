@@ -20,9 +20,11 @@ const Customer = model('Customer', new Schema({
 
 const Product = model('Product', new Schema({
   name: String,
+  nameHi: String,
   stock: Number,
   minStock: Number,
   unit: String,
+  unitHi: String,
 }));
 
 export { Transaction, Customer, Product };

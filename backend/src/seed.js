@@ -19,12 +19,12 @@ export async function seedAll() {
     { key: 'mohan', name: 'Mohan', balance: 1200 },
   ]);
   await Product.insertMany([
-    { name: 'Chini', stock: 3, minStock: 5, unit: 'kg' },
-    { name: 'Aata', stock: 4, minStock: 10, unit: 'kg' },
-    { name: 'Chawal', stock: 25, minStock: 10, unit: 'kg' },
-    { name: 'Sarson ka tel', stock: 2, minStock: 4, unit: 'litre' },
-    { name: 'Namak', stock: 18, minStock: 6, unit: 'packet' },
-    { name: 'Dal', stock: 14, minStock: 8, unit: 'kg' },
+    { name: 'Chini', nameHi: 'चीनी', stock: 3, minStock: 5, unit: 'kg', unitHi: 'किलो' },
+    { name: 'Aata', nameHi: 'आटा', stock: 4, minStock: 10, unit: 'kg', unitHi: 'किलो' },
+    { name: 'Chawal', nameHi: 'चावल', stock: 25, minStock: 10, unit: 'kg', unitHi: 'किलो' },
+    { name: 'Sarson ka tel', nameHi: 'सरसों का तेल', stock: 2, minStock: 4, unit: 'litre', unitHi: 'लीटर' },
+    { name: 'Namak', nameHi: 'नमक', stock: 18, minStock: 6, unit: 'packet', unitHi: 'पैकेट' },
+    { name: 'Dal', nameHi: 'दाल', stock: 14, minStock: 8, unit: 'kg', unitHi: 'किलो' },
   ]);
 }
 
