@@ -1,0 +1,48 @@
+// Hindi is written in Devanagari so the Hindi voice pronounces it properly.
+export const GREETING = {
+  hi: 'नमस्ते! दुकानसाथी में आपका स्वागत है। आप अपनी दुकान का हिसाब मुझसे बोलकर संभाल सकते हैं। शुरू करें?',
+  en: 'Namaste! Welcome to DukaanSathi. You can manage your shop accounts just by speaking to me. Shall we start?',
+};
+
+export const S = {
+  hi: {
+    start: 'शुरू करें', tapToSpeak: 'माइक दबाकर बोलिए', listening: 'सुन रहा हूँ…', thinking: 'समझ रहा हूँ…',
+    yes: 'हाँ, सही है', no: 'नहीं', typeHere: 'या यहाँ लिखिए…', send: 'भेजें',
+    sales: 'आज की बिक्री', expenses: 'आज का खर्च', credit: 'कुल उधार', profit: 'आज की कमाई',
+    recent: 'हाल का हिसाब', lowStock: 'ख़त्म होने वाला सामान', udhaar: 'उधार वाले ग्राहक', empty: 'अभी कोई हिसाब नहीं। माइक दबाकर बोलिए।',
+    offline: 'इंटरनेट नहीं है। आपकी बात फ़ोन में सुरक्षित है, नेट आते ही जुड़ जाएगी।', pending: 'जमा होना बाकी',
+    serverDown: 'सर्वर से जुड़ नहीं पा रहा। Docker या backend चालू है या नहीं, देखिए।',
+    serverError: 'सर्वर से जवाब नहीं मिला। थोड़ी देर बाद फिर बोलिए।',
+    noVoice: 'इस ब्राउज़र में बोलकर लिखना नहीं चलता। Chrome इस्तेमाल करें या नीचे लिखिए।',
+    noHindiVoice: 'इस डिवाइस में हिन्दी आवाज़ नहीं मिली, इसलिए जवाब ठीक से बोला नहीं जाएगा। Chrome इस्तेमाल करें, या English चुनें।',
+    repeat: 'आवाज़ साफ़ नहीं आई। कृपया फिर से बोलिए।', micDenied: 'माइक की अनुमति दीजिए।',
+    cancelled: 'ठीक है, सेव नहीं किया। दोबारा बोलिए।',
+    aiOff: 'AI मॉडल (Groq): key not set। अभी बिल्ट-इन नियमों वाला पार्सर चल रहा है।',
+    aiOn: 'AI मॉडल (Groq): चालू',
+    noSpeech: 'कुछ सुनाई नहीं दिया। माइक के पास साफ़ बोलिए, या नीचे लिखकर भेजिए।',
+    micMissing: 'माइक नहीं मिला। माइक जुड़ा है और ब्राउज़र में चुना हुआ है, देखिए।',
+    speechNetwork: 'बोली पहचानने की सेवा से जुड़ नहीं पाया। Chrome इस्तेमाल करें और नेट देखें, या नीचे लिखकर भेजिए।',
+    useChrome: 'बोलकर लिखने के लिए Chrome सबसे भरोसेमंद है (Edge में अक्सर नहीं चलता)।',
+    sale: 'बिक्री', expense: 'खर्च', creditTx: 'उधार', payment: 'उधार वापसी', reset: 'सैंपल डेटा वापस लाएँ', clear: 'सारा डेटा हटाएँ', clearAsk: 'सारा हिसाब हमेशा के लिए हट जाएगा। पक्का?',
+  },
+  en: {
+    start: 'Start', tapToSpeak: 'Tap the mic and speak', listening: 'Listening…', thinking: 'Understanding…',
+    yes: 'Yes, correct', no: 'No', typeHere: 'Or type here…', send: 'Send',
+    sales: "Today's sales", expenses: "Today's expenses", credit: 'Total udhaar', profit: "Today's earnings",
+    recent: 'Recent entries', lowStock: 'Running low', udhaar: 'Customers with udhaar', empty: 'No entries yet. Tap the mic and speak.',
+    offline: 'No internet. Your entry is saved on this phone and will sync when you are back online.', pending: 'waiting to sync',
+    serverDown: 'Cannot reach the server. Check that Docker or the backend is running.',
+    serverError: 'The server did not answer. Please try again in a moment.',
+    noVoice: 'Speech input is not supported in this browser. Use Chrome or type below.',
+    noHindiVoice: 'No Hindi voice found on this device, so replies may not be spoken well. Use Chrome, or choose English.',
+    repeat: 'I could not hear that clearly. Please say it again.', micDenied: 'Please allow microphone access.',
+    cancelled: 'Okay, not saved. Please say it again.',
+    aiOff: 'AI model (Groq): key not set. The built-in rule parser is being used.',
+    aiOn: 'AI model (Groq): on',
+    noSpeech: 'I heard nothing. Speak clearly near the mic, or type below.',
+    micMissing: 'No microphone found. Check it is connected and selected in the browser.',
+    speechNetwork: 'Could not reach the speech service. Use Chrome and check the internet, or type below.',
+    useChrome: 'Chrome is the most reliable for speech input (it often fails in Edge).',
+    sale: 'Sale', expense: 'Expense', creditTx: 'Udhaar', payment: 'Repaid', reset: 'Reset sample data', clear: 'Delete all data', clearAsk: 'All records will be deleted permanently. Sure?',
+  },
+};
