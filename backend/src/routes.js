@@ -28,6 +28,12 @@ async function answerQuery(kind, lang) {
   const { sales, expenses } = await todayTotals();
   if (kind === 'sale') return t(lang, `आज की कुल बिक्री ${inr(sales)} रुपये हुई है।`, `Today's total sales are ${inr(sales)} rupees.`);
   if (kind === 'expense') return t(lang, `आज ${inr(expenses)} रुपये का खर्चा हुआ है।`, `Today's expenses are ${inr(expenses)} rupees.`);
+  if (kind === 'summary') {
+    const owed = inr(await outstanding());
+    return t(lang,
+      `आज की बिक्री ${inr(sales)} रुपये, खर्चा ${inr(expenses)} रुपये, कमाई ${inr(sales - expenses)} रुपये। कुल उधार ${owed} रुपये।`,
+      `Sales ${inr(sales)}, expenses ${inr(expenses)}, earnings ${inr(sales - expenses)} rupees. Total udhaar ${owed} rupees.`);
+  }
   if (kind === 'profit') {
     return t(lang,
       `आज की बिक्री ${inr(sales)} और खर्चा ${inr(expenses)} रुपये है, यानी ${inr(sales - expenses)} रुपये की कमाई।`,
@@ -57,8 +63,9 @@ function confirmText(parsed, lang) {
     return t(lang, `${d.customer} से ${inr(d.amount)} रुपये वापस`, `${inr(d.amount)} rupees repaid by ${d.customer}`);
   });
   const joined = parts.join(t(lang, ' और ', ' and '));
+  const guess = parsed.assumed ? t(lang, 'बेचा या खरीदा साफ़ नहीं सुना, इसे बिक्री माना है। ', 'I did not hear sold or bought, so I took it as a sale. ') : '';
   const big = parsed.large ? t(lang, 'ये बड़ी रकम है, ध्यान से सुनिए। ', 'This is a large amount, please check. ') : '';
-  return t(lang, `${big}मैंने सुना: ${joined}। क्या ये सही है?`, `${big}I heard: ${joined}. Is this correct?`);
+  return t(lang, `${guess}${big}मैंने सुना: ${joined}। क्या ये सही है?`, `${guess}${big}I heard: ${joined}. Is this correct?`);
 }
 
 async function commit(drafts, lang, rawText) {
@@ -100,11 +107,13 @@ router.post('/assistant/parse', async (req, res, next) => {
       }
       return res.json({ kind: 'saved', reply: await commit(parsed.drafts, lang, parsed.rawText) });
     }
-    const reply = parsed.why === 'name'
+    const reply = parsed.why === 'verb'
+      ? t(lang, 'बेची या खरीदी, ये समझ नहीं आया। पूरा बोलिए, जैसे "आज 500 रुपये की चीनी बेची"।', 'Was it sold or bought? Please say it fully, like "Sold 500 rupees of sugar today".')
+      : parsed.why === 'name'
       ? t(lang, 'किसका नाम था? कृपया नाम के साथ दोबारा बोलिए।', 'Whose name was it? Please say it again with the name.')
       : parsed.why === 'amount'
         ? t(lang, 'रकम समझ नहीं आई। कृपया दोबारा बोलिए, जैसे "पाँच सौ रुपये"।', 'I did not catch the amount. Please say it again, like "500 rupees".')
-        : t(lang, 'मुझे समझ नहीं आया। कृपया दोबारा बोलिए।', 'I did not understand. Please say it again.');
+        : t(lang, 'मुझे समझ नहीं आया। ऐसे बोलिए: "आज 500 रुपये की चीनी बेची" या "आज कितनी बिक्री हुई"।', 'I did not understand. Try: "Sold 500 rupees of sugar today" or "How much did I sell today".');
     res.json({ kind: 'unclear', reply });
   } catch (e) { next(e); }
 });
@@ -127,6 +136,13 @@ router.get('/dashboard', async (_req, res, next) => {
       Customer.find({ balance: { $gt: 0 } }).sort('-balance').lean(),
     ]);
     res.json({ sales, expenses, profit: sales - expenses, credit, recent, lowStock: low, customers });
+  } catch (e) { next(e); }
+});
+
+router.post('/seed/clear', async (_req, res, next) => {
+  try {
+    await Promise.all([Transaction.deleteMany({}), Customer.deleteMany({}), Product.deleteMany({})]);
+    res.json({ ok: true });
   } catch (e) { next(e); }
 });
 

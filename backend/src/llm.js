@@ -4,8 +4,14 @@ const PROMPT = `You read what an Indian shopkeeper said (Hindi, Hinglish or Engl
 sale = goods sold, expense = money spent for the shop, credit = customer took udhaar, payment = customer repaid udhaar.
 If nothing business-related was said, return {"actions":[]}.`;
 
+const realKey = () => {
+  const k = (process.env.GROQ_API_KEY || '').trim();
+  return k && !/^your_/i.test(k) ? k : '';   // the placeholder from .env.example counts as "not set"
+};
+export const llmConfigured = () => Boolean(realKey());
+
 export async function llmParse(text) {
-  const key = process.env.GROQ_API_KEY;
+  const key = realKey();
   if (!key) return null;
   try {
     const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {

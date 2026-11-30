@@ -27,4 +27,15 @@ assert.equal(parseUtterance('रमेश ने तीन सौ रुपय�
 assert.equal(parseUtterance('Ramesh took 300 rupees credit').drafts[0].type, 'credit');
 assert.equal(parseUtterance('How much did I sell today').query, 'sale');
 assert.equal(parseUtterance('मेरा कुल उधार कितना है').query, 'credit');
+assert.equal(parseUtterance('आज कितना बेचा').query, 'sale');
+assert.equal(parseUtterance('आज कितना सामान खरीदा').query, 'expense');
+assert.equal(parseUtterance('आज की बिक्री').query, 'sale');
+assert.equal(parseUtterance('हिसाब बताओ').query, 'summary');
+assert.equal(parseUtterance('आज कितना ख़र्चा हुआ').query, 'expense');
+const nv = parseUtterance('आज 500 रुपए की चीनी');
+assert.equal(nv.drafts[0].type, 'sale'); assert.equal(nv.assumed, true);
+assert.equal(parseUtterance('आज 500 रुपये की चीनी बच्चा').drafts[0].amount, 500);
+assert.equal(parseUtterance('आज 500 रुपीस की चीनी सोल्ड').drafts[0].amount, 500);
+assert.equal(parseUtterance('रमेश ने 300 रुपये क्रेडिट लिए').drafts[0].type, 'credit');
+assert.equal(parseUtterance('टोटल सेल कितनी हुई').query, 'sale');
 console.log('parser tests passed');

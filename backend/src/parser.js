@@ -10,22 +10,23 @@ const UNITS = {
   'बीस': 20, 'तीस': 30, 'चालीस': 40, 'पचास': 50, 'साठ': 60, 'सत्तर': 70, 'अस्सी': 80, 'नब्बे': 90, 'ढाई': 2.5, 'डेढ़': 1.5, 'डेढ': 1.5,
 };
 const MULT = { sau: 100, hazaar: 1000, hajaar: 1000, hazar: 1000, lakh: 100000, 'सौ': 100, 'हज़ार': 1000, 'हजार': 1000, 'लाख': 100000 };
-const CURRENCY = /^(rupaye|rupaya|rupees|rupee|rs|rupiya|रुपये|रुपया|रूपये|रुपए|रूपए|रुपैया)$/;
+const CURRENCY = /^(rupaye|rupaya|rupees|rupee|rs|rupiya|रुपये|रुपया|रूपये|रुपए|रूपए|रुपैया|रुपीस|रुपीज)$/;
 const DEV_DIGITS = '०१२३४५६७८९';
 
 const RX = {
   payment: /wapas|vapas|chuka|chukaye|chukta|jama|returned|repaid|paid back|bhugtan|वापस|चुका|जमा/,
-  credit: /udhaar|udhar|udhari|उधार|credit|baaki|बाकी/,
-  expense: /khareed|kharid|kharcha|kharch|expense|bought|purchased|spent|spend|खरीद|खर्च|kiraya|bijli|bill/,
-  sale: /becha|bechi|beche|bechna|bikri|\bbik(a|i|e)\b|sale|sold|sell|बेच|बिक्री|बिका|बिकी|बिके|सेल/,
+  credit: /udhaar|udhar|udhari|उधार|credit|क्रेडिट|baaki|बाकी/,
+  expense: /khareed|kharid|kharcha|kharch|expense|एक्सपेंस|बॉट|bought|purchased|spent|spend|खरीद|खर्च|kiraya|bijli|bill/,
+  sale: /becha|bechi|beche|bechna|bikri|\bbik(a|i|e)\b|sale|sold|sell|बेच|बच्च|सोल्ड|सेल्स|बिक्री|बिका|बिकी|बिके|सेल/,
 };
-const QUERY_WORD = /kitn|kaun|kya|batao|bataiye|bata do|how much|what|total|कितन|कौन|क्या|बताओ|बताइए|बता दो|\?/;
+const QUERY_WORD = /kitn|kaun|kya|batao|bataiye|bata do|how much|what|total|कितन|कौन|क्या|बताओ|बताइए|बता दो|टोटल|हाउ मच|\?/;
 const QUERY_KIND = [
   ['stock', /khatam|khatm|stock|low|running out|खत्म|स्टॉक|कम/],
   ['profit', /kamai|kamaai|munafa|profit|nafa|कमाई|मुनाफा/],
-  ['credit', /udhaar|udhar|उधार|baaki|बाकी|credit/],
-  ['expense', /kharcha|kharch|expense|spent|spend|खर्च/],
-  ['sale', /sale|sales|sold|sell|bikri|becha|बिक्री|बिका|सेल/],
+  ['credit', /udhaar|udhar|उधार|baaki|बाकी|credit|क्रेडिट/],
+  ['expense', /kharcha|kharch|khareed|kharid|expense|spent|spend|bought|buy|purchase|खर्च|खरीद/],
+  ['sale', /sale|sales|sold|sell|bikri|becha|bechi|बिक्री|बिका|बेच|बिक|सेल/],
+  ['summary', /hisab|hisaab|summary|हिसाब|सारांश/],
 ];
 const NOT_NAMES = new Set(['aaj', 'maine', 'mene', 'usne', 'isne', 'unhone', 'ye', 'wo', 'woh', 'kal', 'ek', 'main', 'मैंने', 'आज', 'today', 'i', 'he', 'she', 'they', 'we', 'you', 'my']);
 const ITEM_STOP = new Set(['becha', 'bechi', 'beche', 'hui', 'hua', 'hue', 'kharida', 'kharidi', 'kharide', 'sale', 'aaj', 'liya', 'diya',
@@ -35,6 +36,7 @@ const ITEM_STOP = new Set(['becha', 'bechi', 'beche', 'hui', 'hua', 'hue', 'khar
 
 export function normalize(raw) {
   let s = String(raw || '').toLowerCase();
+  s = s.replace(/\u093c/g, '');                       // drop nukta so ख़र्चा and खर्चा match
   s = s.replace(/[०-९]/g, (d) => DEV_DIGITS.indexOf(d));
   s = s.replace(/(\d),(?=\d)/g, '$1').replace(/₹/g, ' rs ').replace(/[।!?]/g, ' ').replace(/\.(?=\s|$)/g, ' ');
   return wordsToDigits(s.split(/\s+/).filter(Boolean)).join(' ');
@@ -103,7 +105,9 @@ export function parseUtterance(raw) {
   const text = normalize(rawText);
   if (!text) return { kind: 'unclear', why: 'empty' };
 
-  const isQuestion = QUERY_WORD.test(rawText.toLowerCase()) && !/\d/.test(text);
+  const lowered = rawText.toLowerCase().replace(/\u093c/g, '');
+  const shortAsk = text.split(' ').length <= 4;       // e.g. "आज की बिक्री"
+  const isQuestion = (QUERY_WORD.test(lowered) || shortAsk) && !/\d/.test(text) && !getCustomer(text);
   if (isQuestion) {
     const hit = QUERY_KIND.find(([, rx]) => rx.test(text));
     if (hit) return { kind: 'query', query: hit[0] };
@@ -114,7 +118,11 @@ export function parseUtterance(raw) {
   const types = segs.map(detectType);
   for (let i = types.length - 2; i >= 0; i--) if (!types[i]) types[i] = types[i + 1];
   for (let i = 1; i < types.length; i++) if (!types[i]) types[i] = types[i - 1];
-  if (types.every((t) => !t)) return { kind: 'unknown' };
+  let assumed = false;
+  if (types.every((t) => !t)) {
+    if (!/\d/.test(text)) return { kind: 'unknown' };
+    types.fill('sale'); assumed = true;   // amount but no verb heard: most often a sale; the shopkeeper confirms it
+  }
 
   const sale = { type: 'sale', amount: 0, items: [] };
   const expense = { type: 'expense', amount: 0, items: [] };
@@ -142,5 +150,5 @@ export function parseUtterance(raw) {
   if (!drafts.length) return { kind: 'unclear', why: 'amount' };
   const large = drafts.some((d) => d.amount >= 5000);
   const needsConfirm = large || drafts.some((d) => d.type !== 'expense');
-  return { kind: 'actions', drafts, needsConfirm, large, rawText };
+  return { kind: 'actions', drafts, needsConfirm, large, rawText, assumed };
 }
