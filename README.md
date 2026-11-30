@@ -10,6 +10,19 @@ docker compose up --build
 
 Open http://localhost:3000. Sample data loads automatically. No API key or `.env` file is needed.
 
+## Environment variables
+
+All variables are listed in `.env.example` with placeholder values. None is required.
+
+| Variable | Purpose | Without it |
+|---|---|---|
+| `GROQ_API_KEY` | optional AI fallback for sentences the rules cannot read | screen shows "key not set"; built-in parser is used |
+| `PORT` | backend port (default 5000) | default is used |
+| `MONGO_URI` | MongoDB address (set in docker-compose.yml) | default is used |
+| `TZ` | time zone for "today" totals | Asia/Kolkata in Docker |
+
+Do not commit real keys.
+
 ## Folder structure
 
 ```
